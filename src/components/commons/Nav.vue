@@ -23,11 +23,13 @@
         </el-col>
         <el-col :span="12"><div class="grid-content bg-purple-light">
           <ul class="right">
-            <li @click="goTo('login1')">
-              <a v-if="nickName">你好 {{nickName}}</a>
-              <a v-else >客官请登录</a>
+            <li v-if="store.state.userInfo.nickName">
+              <a >你好 {{store.state.userInfo.nickName}}</a>
             </li>
-            <li v-if="false" @click="">
+            <li v-else @click="goTo('login1')">
+              <a>客官 请登录</a>
+            </li>
+            <li v-if="store.state.userInfo.nickName" @click="onLogout()">
               <el-icon  size="20px"><CloseBold /></el-icon>
               <a>退出</a>
             </li>
@@ -61,7 +63,10 @@
 </template>
 
 <script>
-import {reactive, toRefs} from 'vue'
+import {reactive, toRefs,onMounted,computed} from 'vue'
+import {userInfo,logOut} from "@/api/login";
+import { ElMessage } from 'element-plus'
+import { useStore } from 'vuex' // 引入useStore 方法
 import router from "@/router";
   // 定义数据
   export default {
@@ -102,10 +107,49 @@ import router from "@/router";
 
       }
 
+      //接收store
+      const store = useStore()
+
+
+      onMounted(()=>{
+        console.log();
+        if (window.localStorage.getItem('token')) {
+          userInfo().then(res =>{
+            if(res.status == 200){
+              console.log('用户信息获取成功~~');
+              // console.log(res);
+              store.commit('SET_USERINFO',res.data)
+            }
+          })
+        }
+      })
+
+      //退出登录
+      function onLogout(){
+
+        // 向后端发送请求 删除redis里存储的数据
+        logOut().then(res =>{
+          if(res.status == 200){
+            console.log('退出成功');
+            //前端删除 local里的数据
+            window.localStorage.removeItem('token')
+            //删除vuex数据
+            store.commit('SET_USERINFO',{})
+          }
+        })
+
+
+
+      }
+
+
+
 
       return {
         ...toRefs(data),
-        goTo
+        goTo,
+        store,
+        onLogout
       }
     }
 }

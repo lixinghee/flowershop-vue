@@ -9,19 +9,19 @@ module.exports = defineConfig({
   // }
 
   //前端跨域代理
-  devServer: {
-    open: false,
-    port: 8080,
-    proxy: {
-      '/apis': {
-        target: 'https://v2.jinrishici.com/',  // target host
-        ws: true,  // proxy websockets
-        changeOrigin: true,  // needed for virtual hosted sites
-        pathRewrite: {
-          '^/apis': ''  // rewrite path
-        }
-      },
-    }
-  },
+  // devServer: {
+  //   open: true,
+  //   port: 8080,
+  //   proxy: {
+  //     '/apis': {
+  //       target: 'http://localhost:8084/api/',  // target host
+  //       ws: true,  // proxy websockets
+  //       changeOrigin: true,  // needed for virtual hosted sites
+  //       pathRewrite: {
+  //         '^/apis': ''  // rewrite path
+  //       }
+  //     },
+  //   }
+  // },
   publicPath: './',
 })

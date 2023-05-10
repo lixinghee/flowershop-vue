@@ -42,6 +42,8 @@ app.directive('throttle', {
     }
 })
 
+//路由导航守卫
+
 app.use(store)
 app.use(ElementPlus)
 app.use(router)

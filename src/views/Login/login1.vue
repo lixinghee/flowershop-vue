@@ -16,7 +16,7 @@
           <h1>login</h1>
           <input type="text" placeholder="用户名" v-model="form.name">
           <input type="password" placeholder="密码" v-model="form.password">
-          <button @click="login" v-throttle>登录</button>
+          <button @click="onLogin" v-throttle>登录</button>
         </div>
       </div>
       <div class="con-box left" v-show="!data.show">
@@ -41,6 +41,7 @@
 import {onMounted, reactive, toRefs} from "vue";
 import { ElMessage } from 'element-plus'
 import { useRouter,useRoute  } from 'vue-router';
+import {login} from "@/api/login";
 export default {
   name: "login1",
   setup(){
@@ -48,8 +49,8 @@ export default {
     let data = reactive({
       show:true,
       form:{
-        name:'',
-        password:''
+        name:'17674673492',
+        password:'123456'
       }
     })
 
@@ -85,10 +86,20 @@ export default {
       form_box.style.transform = 'translateX(80%)'
     }
 
-    function login(){
+    function onLogin(){
       const reg = /^1[3-9]\d{9}$/ //手机号正则
       if(reg.test(data.form.name) && data.form.password!=='') {
-        ElMessage.success('请稍后~')
+
+        login({name:data.form.name,password:data.form.password}).then(res =>{
+          console.log(res);
+          if(res.status == 200){
+            ElMessage.success('登录成功')
+            //登录成功 将 token值存入 localstoage里
+            window.localStorage.setItem('token',res.data.token)
+            //跳转路由至首页 同时首页要发送获取用户信息的请求
+            router.push('/')
+          }
+        })
       }else {
         if(data.form.name==''){
           ElMessage.error('请输入账号')
@@ -104,7 +115,7 @@ export default {
       data,
       goLogin,
       goRegister,
-      login,
+      onLogin,
       ...toRefs(data),
     }
   }
